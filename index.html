@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Адаптивная Hero-секция</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- ЮKassa SDK -->
+    <script src="https://yookassa.ru/checkout-widget/v1/checkout-widget.js"></script>
+    <style>
+        /* Существующие стили остаются без изменений */
+        :root {
+            --mobile-padding: 1.25rem;
+            --touch-min-height: 50px;
+            --touch-target: 44px;
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            background: 
+                linear-gradient(135deg, 
+                    rgba(26, 26, 46, 0.92) 0%, 
+                    rgba(22, 33, 62, 0.88) 100%),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><pattern id="circuit" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M20,20 L80,20 L80,80 L20,80 Z" fill="none" stroke="%234cc9f0" stroke-width="2" stroke-opacity="0.1"/><circle cx="50" cy="50" r="8" fill="%234361ee" fill-opacity="0.05"/></pattern></defs><rect width="1200" height="800" fill="url(%23circuit)"/></svg>');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ... остальные существующие стили ... */
+
+        /* НОВЫЕ СТИЛИ ДЛЯ ПЛАТЕЖНОЙ СИСТЕМЫ */
+
+        /* Стили для кнопки оплаты */
+        .buy-now-btn {
+            background: linear-gradient(135deg, #00bfa5, #009688);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 1.25rem 3rem;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            min-height: var(--touch-min-height);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 191, 165, 0.4);
+            position: relative;
+            overflow: hidden;
+            gap: 0.75rem;
+            margin: 1rem auto;
+            cursor: pointer;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .buy-now-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 191, 165, 0.5);
+            color: white;
+        }
+
+        .buy-now-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .buy-now-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .buy-now-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .buy-now-btn:not(:disabled):hover::before {
+            left: 100%;
+        }
+
+        .price-tag {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Спиннер загрузки */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .buy-now-btn.loading .spinner {
+            display: inline-block;
+        }
+
+        .buy-now-btn.loading .btn-text {
+            display: none;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            max-width: 400px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        /* Форма валидации */
+        .payment-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            font-size: 1.1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #00bfa5;
+            box-shadow: 0 0 0 3px rgba(0, 191, 165, 0.1);
+        }
+
+        .form-control.error {
+            border-color: #e74c3c;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e74c3c'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.5rem;
+            padding-right: 3.5rem;
+        }
+
+        .form-control.success {
+            border-color: #2ecc71;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232ecc71'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.5rem;
+            padding-right: 3.5rem;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .form-control.error + .error-message {
+            display: block;
+        }
+
+        /* Стили для полей карты */
+        .card-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .card-number-group {
+            grid-column: 1 / -1;
+        }
+
+        .card-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            opacity: 0.7;
+        }
+
+        .form-control-with-icon {
+            position: relative;
+        }
+
+        .form-control-with-icon .form-control {
+            padding-right: 3rem;
+        }
+
+        .amount-group {
+            position: relative;
+        }
+
+        .amount-group .form-control {
+            padding-left: 2.5rem;
+            font-weight: 600;
+            color: #00bfa5;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 600;
+            color: #00bfa5;
+            font-size: 1.1rem;
+        }
+
+        /* Адаптация для мобильных */
+        @media (max-width: 768px) {
+            .buy-now-btn {
+                padding: 1.5rem 2rem;
+                font-size: 1.15rem;
+                max-width: 100%;
+            }
+
+            .notification {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+                transform: translateY(-100px);
+            }
+
+            .notification.show {
+                transform: translateY(0);
+            }
+
+            .payment-form {
+                padding: 0 1rem;
+            }
+
+            .card-input-group {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .card-number-group {
+                grid-column: 1;
+            }
+        }
+
+        /* Секция оплаты */
+        .payment-section {
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .payment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .payment-title {
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 1.5rem;
+            font-size: 1.75rem;
+        }
+
+        .payment-description {
+            color: #666;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .test-info {
+            background: #e8f4fd;
+            border: 1px solid #b8daff;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .test-info h5 {
+            color: #1a1a2e;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .test-info ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+
+        .test-info li {
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        .test-info code {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Статус платежа */
+        .payment-status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .payment-status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .payment-status.pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            display: block;
+        }
+
+        /* Иконки карт */
+        .card-types {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-type {
+            width: 40px;
+            height: 25px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-decoration decoration-1"></div>
+        <div class="hero-decoration decoration-2"></div>
+        
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            Всё для электрики в вашем доме
+                        </h1>
+                        
+                        <p class="hero-subtitle">
+                            Профессиональные материалы и оборудование для безопасного монтажа электропроводки
+                        </p>
+                        
+                        <a href="#contact" class="hero-btn">
+                            <span>⚡</span>
+                            Получить консультацию
+                        </a>
+                        
+                        <div class="hero-features">
+                            <div class="hero-feature">
+                                <span class="hero-feature-icon">✅</span>
+                                <span>Гарантия 5 лет</span>
+                            </div>
+                            <div class="hero-feature">
+                                <span class="hero-feature-icon">🚚</span>
+                                <span>Доставка за 24ч</span>
+                            </div>
+                            <div class="hero-feature">
+                                <span class="hero-feature-icon">🔧</span>
+                                <span>Профессиональный монтаж</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция оплаты -->
+    <section class="payment-section" id="payment">
+        <div class="container">
+            <div class="payment-card">
+                <h2 class="payment-title">💳 Оплата услуг</h2>
+                <p class="payment-description">
+                    Полный комплект услуг по электромонтажу с гарантией 5 лет
+                </p>
+
+                <!-- Иконки поддерживаемых карт -->
+                <div class="card-types">
+                    <div class="card-type">VISA</div>
+                    <div class="card-type">MC</div>
+                    <div class="card-type">MIR</div>
+                </div>
+                
+                <!-- Форма ввода платежных данных -->
+                <form class="payment-form" id="paymentValidationForm">
+                    <!-- Личные данные -->
+                    <div class="form-group">
+                        <label class="form-label" for="customerName">Имя *</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="customerName" 
+                               name="customerName"
+                               required
+                               minlength="2"
+                               placeholder="Введите ваше имя">
+                        <div class="error-message">Пожалуйста, введите имя (минимум 2 символа)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="customerEmail">Email *</label>
+                        <input type="email" 
+                               class="form-control" 
+                               id="customerEmail" 
+                               name="customerEmail"
+                               required
+                               placeholder="your@email.com">
+                        <div class="error-message">Пожалуйста, введите корректный email</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="customerPhone">Телефон *</label>
+                        <input type="tel" 
+                               class="form-control" 
+                               id="customerPhone" 
+                               name="customerPhone"
+                               required
+                               placeholder="+7 (999) 123-45-67">
+                        <div class="error-message">Пожалуйста, введите корректный номер телефона</div>
+                    </div>
+
+                    <!-- Платежные данные -->
+                    <div class="form-group card-number-group">
+                        <label class="form-label" for="cardNumber">Номер карты *</label>
+                        <div class="form-control-with-icon">
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="cardNumber" 
+                                   name="cardNumber"
+                                   required
+                                   maxlength="19"
+                                   placeholder="5555 5555 5555 4477"
+                                   inputmode="numeric">
+                            <span class="card-icon">💳</span>
+                        </div>
+                        <div class="error-message">Пожалуйста, введите корректный номер карты</div>
+                    </div>
+
+                    <div class="card-input-group">
+                        <div class="form-group">
+                            <label class="form-label" for="cardExpiry">Срок действия *</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="cardExpiry" 
+                                   name="cardExpiry"
+                                   required
+                                   maxlength="5"
+                                   placeholder="ММ/ГГ"
+                                   inputmode="numeric">
+                            <div class="error-message">Пожалуйста, введите срок действия</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="cardCvv">CVV *</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="cardCvv" 
+                                   name="cardCvv"
+                                   required
+                                   maxlength="3"
+                                   placeholder="123"
+                                   inputmode="numeric">
+                            <div class="error-message">Пожалуйста, введите CVV код</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="cardHolder">Имя держателя карты *</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="cardHolder" 
+                               name="cardHolder"
+                               required
+                               placeholder="IVAN IVANOV"
+                               style="text-transform: uppercase">
+                        <div class="error-message">Пожалуйста, введите имя как на карте</div>
+                    </div>
+
+                    <div class="form-group amount-group">
+                        <label class="form-label" for="amount">Сумма оплаты *</label>
+                        <div class="form-control-with-icon">
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="amount" 
+                                   name="amount"
+                                   required
+                                   value="990"
+                                   readonly
+                                   style="background-color: #f8f9fa; font-weight: 700;">
+                            <span class="currency-symbol">₽</span>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="test-info">
+                    <h5>🧪 Тестовые данные для оплаты:</h5>
+                    <ul>
+                        <li><strong>Номер карты:</strong> <code>5555 5555 5555 4477</code></li>
+                        <li><strong>Срок действия:</strong> <code>01/30</code></li>
+                        <li><strong>CVV:</strong> <code>123</code></li>
+                        <li><strong>Имя держателя:</strong> <code>Любое имя</code></li>
+                        <li><strong>Сумма:</strong> <code>990 рублей</code></li>
+                    </ul>
+                </div>
+
+                <button class="buy-now-btn" id="yookassaButton">
+                    <span class="spinner"></span>
+                    <span class="btn-text">
+                        <span>⚡</span>
+                        Оплатить 990 ₽
+                    </span>
+                </button>
+
+                <!-- Статус платежа -->
+                <div class="payment-status" id="paymentStatus"></div>
+                
+                <p style="color: #666; margin-top: 1rem; font-size: 0.9rem;">
+                    🔒 Оплата защищена с помощью ЮKassa
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Уведомления -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Остальные секции сайта -->
+    <section class="benefits-section" id="benefits">
+        <div class="container">
+            <h2 class="benefits-title">Наши преимущества</h2>
+            <div class="benefits-grid">
+                <!-- Карточки преимуществ -->
+                <div class="benefit-card">
+                    <div class="benefit-icon">⚡</div>
+                    <h3 class="benefit-title">Качественные материалы</h3>
+                    <p class="benefit-description">
+                        Используем только сертифицированные электротехнические материалы от проверенных производителей
+                    </p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">🛡️</div>
+                    <h3 class="benefit-title">Полная безопасность</h3>
+                    <p class="benefit-description">
+                        Все работы выполняются с соблюдением правил электробезопасности и норм ПУЭ
+                    </p>
+                </div>
+                
+                <!-- Остальные карточки... -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        class PaymentSystem {
+            constructor() {
+                this.checkout = null;
+                this.isProcessing = false;
+                this.init();
+            }
+
+            init() {
+                this.initializeYooKassa();
+                this.setupEventListeners();
+                this.loadPaymentState();
+                this.setupFormValidation();
+                this.setupCardInputs();
+            }
+
+            initializeYooKassa() {
+                // Инициализация ЮKassa Widget
+                this.checkout = new window.YooMoneyCheckoutWidget({
+                    confirmation_token: 'ct-2857e3b7-1bbb-487e-8747-5f91a6e71e75', // Тестовый токен
+                    return_url: `${window.location.origin}/success`,
+                    error_callback: this.handlePaymentError.bind(this)
+                });
+
+                this.checkout.on('success', this.handlePaymentSuccess.bind(this));
+                this.checkout.on('fail', this.handlePaymentFail.bind(this));
+            }
+
+            setupEventListeners() {
+                const paymentButton = document.getElementById('yookassaButton');
+                paymentButton.addEventListener('click', this.handlePaymentClick.bind(this));
+
+                // Валидация формы в реальном времени
+                const form = document.getElementById('paymentValidationForm');
+                const inputs = form.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.addEventListener('input', this.validateField.bind(this));
+                    input.addEventListener('blur', this.validateField.bind(this));
+                });
+
+                // Восстановление данных формы из localStorage
+                this.restoreFormData();
+            }
+
+            setupCardInputs() {
+                // Форматирование номера карты
+                const cardNumberInput = document.getElementById('cardNumber');
+                cardNumberInput.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    value = value.replace(/(\d{4})/g, '$1 ').trim();
+                    value = value.substring(0, 19);
+                    e.target.value = value;
+                    
+                    // Определение типа карты и изменение иконки
+                    this.detectCardType(value);
+                });
+
+                // Форматирование срока действия
+                const expiryInput = document.getElementById('cardExpiry');
+                expiryInput.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                    }
+                    e.target.value = value.substring(0, 5);
+                });
+
+                // Ограничение CVV
+                const cvvInput = document.getElementById('cardCvv');
+                cvvInput.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    e.target.value = value.substring(0, 3);
+                });
+
+                // Автоматическое приведение к верхнему регистру для имени держателя
+                const cardHolderInput = document.getElementById('cardHolder');
+                cardHolderInput.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.toUpperCase();
+                });
+            }
+
+            detectCardType(cardNumber) {
+                const cardIcon = document.querySelector('.card-icon');
+                const cleanNumber = cardNumber.replace(/\s/g, '');
+                
+                let cardType = '💳'; // По умолчанию
+                
+                if (/^4/.test(cleanNumber)) {
+                    cardType = '💳'; // VISA
+                } else if (/^5[1-5]/.test(cleanNumber)) {
+                    cardType = '💳'; // MasterCard
+                } else if (/^2/.test(cleanNumber)) {
+                    cardType = '💳'; // Mir
+                } else if (/^3[47]/.test(cleanNumber)) {
+                    cardType = '💳'; // American Express
+                }
+                
+                cardIcon.textContent = cardType;
+            }
+
+            setupFormValidation() {
+                this.validators = {
+                    customerName: (value) => value.length >= 2,
+                    customerEmail: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+                    customerPhone: (value) => /^[\+]?[0-9\s\-\(\)]{10,}$/.test(value.replace(/\s/g, '')),
+                    cardNumber: (value) => {
+                        const cleanValue = value.replace(/\s/g, '');
+                        return cleanValue.length >= 16 && /^\d+$/.test(cleanValue);
+                    },
+                    cardExpiry: (value) => {
+                        if (!/^\d{2}\/\d{2}$/.test(value)) return false;
+                        const [month, year] = value.split('/');
+                        const now = new Date();
+                        const currentYear = now.getFullYear() % 100;
+                        const currentMonth = now.getMonth() + 1;
+                        
+                        return parseInt(month) >= 1 && parseInt(month) <= 12 && 
+                               parseInt(year) >= currentYear;
+                    },
+                    cardCvv: (value) => /^\d{3}$/.test(value),
+                    cardHolder: (value) => value.length >= 2,
+                    amount: (value) => parseInt(value) > 0
+                };
+            }
+
+            validateField(e) {
+                const field = e.target;
+                const value = field.value.trim();
+                const fieldName = field.name;
+                const isValid = this.validators[fieldName] ? this.validators[fieldName](value) : true;
+
+                field.classList.remove('error', 'success');
+                
+                if (value === '' && field.required) {
+                    field.classList.add('error');
+                    return false;
+                }
+
+                if (isValid) {
+                    field.classList.add('success');
+                    this.saveFormData();
+                    return true;
+                } else {
+                    field.classList.add('error');
+                    return false;
+                }
+            }
+
+            validateForm() {
+                const form = document.getElementById('paymentValidationForm');
+                const inputs = form.querySelectorAll('input[required]');
+                let isValid = true;
+
+                inputs.forEach(input => {
+                    const event = new Event('blur', { bubbles: true });
+                    input.dispatchEvent(event);
+                    
+                    if (input.classList.contains('error')) {
+                        isValid = false;
+                        // Прокрутка к первой ошибке
+                        if (isValid) {
+                            input.scrollIntoView({ 
+                                behavior: 'smooth', 
+                                block: 'center' 
+                            });
+                        }
+                    }
+                });
+
+                return isValid;
+            }
+
+            async handlePaymentClick() {
+                if (this.isProcessing) return;
+
+                // Валидация формы
+                if (!this.validateForm()) {
+                    this.showNotification('Пожалуйста, заполните все обязательные поля правильно', 'error');
+                    return;
+                }
+
+                this.isProcessing = true;
+                this.setButtonLoading(true);
+
+                try {
+                    // Сохраняем состояние
+                    this.savePaymentState('processing');
+
+                    // Показываем информацию о тестовых данных
+                    this.showTestDataInfo();
+
+                    // Имитация запроса к серверу для создания платежа
+                    await this.createPayment();
+
+                    // В реальном приложении здесь был бы вызов:
+                    // this.checkout.render('payment-form');
+
+                } catch (error) {
+                    console.error('Payment error:', error);
+                    this.handlePaymentError(error);
+                }
+            }
+
+            async createPayment() {
+                // Имитация создания платежа на сервере
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const paymentData = this.getFormData();
+                        console.log('Creating payment with data:', paymentData);
+                        
+                        // Имитация успешного платежа для тестовых данных
+                        if (this.isTestDataValid(paymentData)) {
+                            this.showNotification('Платеж обрабатывается...', 'info');
+                            setTimeout(() => {
+                                this.handlePaymentSuccess();
+                            }, 2000);
+                        } else {
+                            this.showNotification('Проверьте правильность введенных данных', 'error');
+                            this.setButtonLoading(false);
+                            this.isProcessing = false;
+                        }
+                        
+                        resolve({
+                            success: true,
+                            paymentId: 'pay_' + Math.random().toString(36).substr(2, 9)
+                        });
+                    }, 1000);
+                });
+            }
+
+            isTestDataValid(paymentData) {
+                const cleanCardNumber = paymentData.cardNumber.replace(/\s/g, '');
+                return cleanCardNumber === '5555555555554477' && 
+                       paymentData.cardExpiry === '01/30' && 
+                       paymentData.cardCvv === '123';
+            }
+
+            handlePaymentSuccess() {
+                this.isProcessing = false;
+                this.setButtonLoading(false);
+                this.savePaymentState('success');
+                this.showNotification('Оплата прошла успешно! Спасибо за покупку.', 'success');
+                this.showPaymentStatus('success', '✅ Платеж успешно завершен');
+                this.clearFormData();
+                
+                // В реальном приложении здесь может быть перенаправление
+                // window.location.href = '/success';
+            }
+
+            handlePaymentFail() {
+                this.isProcessing = false;
+                this.setButtonLoading(false);
+                this.savePaymentState('failed');
+                this.showNotification('Оплата не прошла. Пожалуйста, попробуйте еще раз.', 'error');
+                this.showPaymentStatus('pending', '❌ Платеж не завершен');
+            }
+
+            handlePaymentError(error) {
+                this.isProcessing = false;
+                this.setButtonLoading(false);
+                this.savePaymentState('error');
+                this.showNotification('Произошла ошибка при обработке платежа.', 'error');
+                console.error('Payment system error:', error);
+            }
+
+            setButtonLoading(loading) {
+                const button = document.getElementById('yookassaButton');
+                if (loading) {
+                    button.classList.add('loading');
+                    button.disabled = true;
+                } else {
+                    button.classList.remove('loading');
+                    button.disabled = false;
+                }
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type} show`;
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 5000);
+            }
+
+            showPaymentStatus(type, message) {
+                const statusElement = document.getElementById('paymentStatus');
+                statusElement.textContent = message;
+                statusElement.className = `payment-status ${type}`;
+            }
+
+            showTestDataInfo() {
+                this.showNotification(
+                    '💡 Тестовый режим\n\nДля оплаты используйте тестовые данные из формы',
+                    'info'
+                );
+            }
+
+            // Работа с localStorage
+            saveFormData() {
+                const formData = this.getFormData();
+                localStorage.setItem('paymentFormData', JSON.stringify(formData));
+            }
+
+            restoreFormData() {
+                const savedData = localStorage.getItem('paymentFormData');
+                if (savedData) {
+                    const formData = JSON.parse(savedData);
+                    Object.keys(formData).forEach(key => {
+                        const input = document.querySelector(`[name="${key}"]`);
+                        if (input) {
+                            input.value = formData[key];
+                            // Триггерим валидацию для восстановленных данных
+                            const event = new Event('input', { bubbles: true });
+                            input.dispatchEvent(event);
+                        }
+                    });
+                }
+            }
+
+            clearFormData() {
+                localStorage.removeItem('paymentFormData');
+                localStorage.removeItem('paymentState');
+                
+                // Очищаем форму
+                const form = document.getElementById('paymentValidationForm');
+                form.reset();
+                
+                // Сбрасываем стили валидации
+                const inputs = form.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.classList.remove('success', 'error');
+                });
+                
+                // Сбрасываем иконку карты
+                document.querySelector('.card-icon').textContent = '💳';
+            }
+
+            savePaymentState(state) {
+                const stateData = {
+                    state: state,
+                    timestamp: new Date().toISOString(),
+                    amount: 990,
+                    currency: 'RUB'
+                };
+                localStorage.setItem('paymentState', JSON.stringify(stateData));
+            }
+
+            loadPaymentState() {
+                const savedState = localStorage.getItem('paymentState');
+                if (savedState) {
+                    const state = JSON.parse(savedState);
+                    if (state.state === 'success') {
+                        this.showPaymentStatus('success', '✅ Платеж успешно завершен');
+                    } else if (state.state === 'processing') {
+                        this.showPaymentStatus('pending', '⏳ Платеж в обработке...');
+                    }
+                }
+            }
+
+            getFormData() {
+                const form = document.getElementById('paymentValidationForm');
+                const formData = new FormData(form);
+                const data = {};
+                for (let [key, value] of formData.entries()) {
+                    data[key] = value;
+                }
+                return data;
+            }
+        }
+
+        // Инициализация платежной системы при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            window.paymentSystem = new PaymentSystem();
+            
+            // Автоформат телефона
+            const phoneInput = document.getElementById('customerPhone');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    
+                    if (value.startsWith('7') || value.startsWith('8')) {
+                        value = value.substring(1);
+                    }
+                    
+                    if (value.length > 0) {
+                        value = '+7 ' + value;
+                    }
+                    
+                    if (value.length > 4) {
+                        value = value.substring(0, 4) + ' (' + value.substring(4);
+                    }
+                    if (value.length > 8) {
+                        value = value.substring(0,
+    
+  </body>
+  
+</html>

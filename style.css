@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Адаптивная Hero-секция</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --mobile-padding: 1.25rem;
+            --touch-min-height: 50px;
+            --touch-target: 44px;
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            background: 
+                linear-gradient(135deg, 
+                    rgba(26, 26, 46, 0.92) 0%, 
+                    rgba(22, 33, 62, 0.88) 100%),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><pattern id="circuit" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M20,20 L80,20 L80,80 L20,80 Z" fill="none" stroke="%234cc9f0" stroke-width="2" stroke-opacity="0.1"/><circle cx="50" cy="50" r="8" fill="%234361ee" fill-opacity="0.05"/></pattern></defs><rect width="1200" height="800" fill="url(%23circuit)"/></svg>');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Упрощенный фон для мобильных */
+        @media (max-width: 768px) {
+            .hero-section {
+                background: 
+                    linear-gradient(135deg, 
+                        rgba(26, 26, 46, 0.96) 0%, 
+                        rgba(22, 33, 62, 0.94) 100%);
+                background-attachment: scroll;
+                min-height: 85vh;
+                padding: 3rem 0;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            width: 100%;
+            padding: 0 var(--mobile-padding);
+        }
+
+        /* Адаптивный заголовок */
+        .hero-title {
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.25rem;
+            color: white;
+            text-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: clamp(1.75rem, 9vw, 2.25rem);
+                margin-bottom: 1rem;
+                line-height: 1.2;
+            }
+            
+            .hero-title br {
+                display: none;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .hero-title {
+                font-size: clamp(2.25rem, 5vw, 3.5rem);
+            }
+        }
+
+        /* Адаптивный подзаголовок */
+        .hero-subtitle {
+            line-height: 1.5;
+            margin-bottom: 2rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .hero-subtitle {
+                font-size: clamp(0.95rem, 4vw, 1.1rem);
+                margin-bottom: 2rem;
+                padding: 0 0.5rem;
+                line-height: 1.4;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .hero-subtitle {
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Кнопка для touch-интерфейса */
+        .hero-btn {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 1.125rem 2.5rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            min-height: var(--touch-min-height);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4);
+            position: relative;
+            overflow: hidden;
+            gap: 0.5rem;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(67, 97, 238, 0.5);
+            color: white;
+        }
+
+        .hero-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .hero-btn {
+                padding: 1.25rem 2rem;
+                font-size: 1.15rem;
+                width: 100%;
+                max-width: 300px;
+                margin: 0 auto;
+                border-radius: 14px;
+            }
+        }
+
+        /* Секция преимуществ */
+        .benefits-section {
+            padding: 5rem 0;
+            background: #f8f9fa;
+        }
+
+        .benefits-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        /* Адаптивная сетка карточек преимуществ */
+        .benefits-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        /* Мобильные: 1 колонка */
+        @media (max-width: 767px) {
+            .benefits-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        /* Планшеты: 2 колонки */
+        @media (min-width: 768px) and (max-width: 1199px) {
+            .benefits-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        /* Десктоп: 3 колонки */
+        @media (min-width: 1200px) {
+            .benefits-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 2rem;
+            }
+        }
+
+        /* Карточки преимуществ */
+        .benefit-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Hover-эффекты только для устройств с курсором */
+        @media (hover: hover) and (pointer: fine) {
+            .benefit-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+            }
+        }
+
+        /* Активное состояние для тач-устройств */
+        .benefit-card:active {
+            transform: scale(0.98);
+        }
+
+        .benefit-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.75rem;
+            color: white;
+        }
+
+        .benefit-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: #1a1a2e;
+        }
+
+        .benefit-description {
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Контактная секция */
+        .contact-section {
+            padding: 4rem 0;
+            background: white;
+        }
+
+        .contact-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        /* Адаптивная контактная форма */
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 var(--mobile-padding);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        /* Поля ввода для мобильных */
+        .form-control {
+            width: 100%;
+            min-height: var(--touch-target);
+            padding: 1rem 1.25rem;
+            font-size: 1.1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            background: #fff;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+        }
+
+        /* Убираем стандартные стили iOS */
+        .form-control:focus {
+            outline: none;
+            border-color: #4361ee;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+            background-color: #fff;
+        }
+
+        /* Оптимизация клавиатуры для разных типов полей */
+        input[type="tel"] {
+            inputmode: tel;
+        }
+
+        input[type="email"] {
+            inputmode: email;
+            autocapitalize: none;
+            autocomplete: email;
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+            padding: 1.25rem;
+        }
+
+        /* Валидация в реальном времени */
+        .form-control.valid {
+            border-color: #2ecc71;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232ecc71'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.5rem;
+            padding-right: 3.5rem;
+        }
+
+        .form-control.invalid {
+            border-color: #e74c3c;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e74c3c'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.5rem;
+            padding-right: 3.5rem;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .form-control.invalid + .error-message {
+            display: block;
+        }
+
+        /* Кнопка отправки */
+        .submit-btn {
+            width: 100%;
+            min-height: var(--touch-target);
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+            padding: 1.25rem;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Сообщение об успешной отправке */
+        .success-message {
+            background: #2ecc71;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Улучшенные отступы для мобильных */
+        @media (max-width: 768px) {
+            .benefits-section {
+                padding: 3rem 0;
+            }
+            
+            .benefit-card {
+                padding: 1.5rem 1rem;
+                border-radius: 14px;
+            }
+            
+            .benefit-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+                margin-bottom: 1.25rem;
+            }
+            
+            .benefit-title {
+                font-size: 1.15rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .contact-section {
+                padding: 3rem 0;
+            }
+
+            .contact-title {
+                margin-bottom: 2rem;
+                font-size: 1.75rem;
+            }
+
+            .form-control {
+                font-size: 1rem;
+                padding: 1.125rem 1rem;
+                border-radius: 10px;
+            }
+
+            .submit-btn {
+                font-size: 1.1rem;
+                padding: 1.125rem;
+                border-radius: 12px;
+            }
+        }
+
+        /* Оптимизация для очень маленьких экранов */
+        @media (max-width: 375px) {
+            .contact-section {
+                padding: 2rem 0;
+            }
+
+            .form-control {
+                padding: 1rem 0.875rem;
+                font-size: 0.95rem;
+            }
+
+            .submit-btn {
+                padding: 1rem;
+                font-size: 1.05rem;
+            }
+        }
+
+        /* Дополнительные элементы в hero-секции */
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.9rem;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-feature-icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            .hero-features {
+                margin-top: 2rem;
+                gap: 1rem;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .hero-feature {
+                width: 100%;
+                max-width: 250px;
+                justify-content: center;
+                text-align: center;
+                padding: 1rem;
+                font-size: 0.95rem;
+            }
+            
+            .hero-feature-icon {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* Анимации */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-content > * {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .benefit-card {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .hero-title { animation-delay: 0.1s; }
+        .hero-subtitle { animation-delay: 0.2s; }
+        .hero-btn { animation-delay: 0.3s; }
+        .hero-features { animation-delay: 0.4s; }
+
+        /* Декоративные элементы (только для десктопа) */
+        .hero-decoration {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(76, 201, 240, 0.15) 0%, transparent 70%);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .decoration-1 {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .decoration-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        /* Скрыть декорации на мобильных */
+        @media (max-width: 768px) {
+            .hero-decoration {
+                display: none;
+            }
+        }
+
+        /* Улучшенные отступы для мобильных */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 2rem var(--mobile-padding);
+            }
+            
+            .hero-content {
+                padding: 0;
+            }
+        }
+
+        /* Оптимизация для очень маленьких экранов */
+        @media (max-width: 375px) {
+            :root {
+                --mobile-padding: 1rem;
+                --touch-min-height: 52px;
+            }
+
+            .hero-section {
+                min-height: 80vh;
+                padding: 1.5rem var(--mobile-padding);
+            }
+
+            .hero-title {
+                font-size: clamp(1.5rem, 8vw, 2rem);
+                margin-bottom: 0.875rem;
+            }
+
+            .hero-subtitle {
+                font-size: 0.9rem;
+                margin-bottom: 1.75rem;
+            }
+
+            .hero-btn {
+                padding: 1.125rem 1.5rem;
+                font-size: 1.05rem;
+            }
+
+            .hero-features {
+                margin-top: 1.75rem;
+            }
+        }
+
+        /* Контент для демонстрации */
+        .content-section {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+
+        /* Гарантия читаемости текста */
+        .hero-content {
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <!-- Декоративные элементы (только для десктопа) -->
+        <div class="hero-decoration decoration-1"></div>
+        <div class="hero-decoration decoration-2"></div>
+        
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            Всё для электрики в вашем доме
+                        </h1>
+                        
+                        <p class="hero-subtitle">
+                            Профессиональные материалы и оборудование для безопасного монтажа электропроводки
+                        </p>
+                        
+                        <a href="#contact" class="hero-btn">
+                            <span>⚡</span>
+                            Получить консультацию
+                        </a>
+                        
+                        <div class="hero-features">
+                            <div class="hero-feature">
+                                <span class="hero-feature-icon">✅</span>
+                                <span>Гарантия 5 лет</span>
+                            </div>
+                            <div class="hero-feature">
+                                <span class="hero-feature-icon">🚚</span>
+                                <span>Доставка за 24ч</span>
+                            </div>
+                            <div class="hero-feature">
+                                <span class="hero-feature-icon">🔧</span>
+                                <span>Профессиональный монтаж</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция преимуществ -->
+    <section class="benefits-section" id="benefits">
+        <div class="container">
+            <h2 class="benefits-title">Наши преимущества</h2>
+            
+            <div class="benefits-grid">
+                <!-- Карточка 1 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon">⚡</div>
+                    <h3 class="benefit-title">Качественные материалы</h3>
+                    <p class="benefit-description">
+                        Используем только сертифицированные электротехнические материалы от проверенных производителей
+                    </p>
+                </div>
+                
+                <!-- Карточка 2 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon">🛡️</div>
+                    <h3 class="benefit-title">Полная безопасность</h3>
+                    <p class="benefit-description">
+                        Все работы выполняются с соблюдением правил электробезопасности и норм ПУЭ
+                    </p>
+                </div>
+                
+                <!-- Карточка 3 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon">⏱️</div>
+                    <h3 class="benefit-title">Оперативность</h3>
+                    <p class="benefit-description">
+                        Быстрая доставка и монтаж в удобное для вас время. Работаем без задержек
+                    </p>
+                </div>
+                
+                <!-- Карточка 4 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon">💰</div>
+                    <h3 class="benefit-title">Доступные цены</h3>
+                    <p class="benefit-description">
+                        Прямые поставки от производителей позволяют предлагать конкурентные цены
+                    </p>
+                </div>
+                
+                <!-- Карточка 5 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon">👨‍💼</div>
+                    <h3 class="benefit-title">Опытные специалисты</h3>
+                    <p class="benefit-description">
+                        Наши электрики имеют многолетний опыт и регулярно проходят повышение квалификации
+                    </p>
+                </div>
+                
+                <!-- Карточка 6 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon">📋</div>
+                    <h3 class="benefit-title">Гарантия на работы</h3>
+                    <p class="benefit-description">
+                        Предоставляем гарантию до 5 лет на все виды электромонтажных работ
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контактная секция -->
+    <section class="contact-section" id="contact">
+        <div class="container">
+            <h2 class="contact-title">Свяжитесь с нами</h2>
+            
+            <form class="contact-form" id="contactForm">
+                <div class="form-group">
+                    <label class="form-label" for="name">Имя *</label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="name" 
+                           name="name"
+                           required
+                           minlength="2"
+                           placeholder="Введите ваше имя">
+                    <div class="error-message">Пожалуйста, введите имя (минимум 2 символа)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="phone">Телефон *</label>
+                    <input type="tel" 
+                           class="form-control" 
+                           id="phone" 
+                           name="phone"
+                           required
+                           inputmode="tel"
+                           pattern="[\+]?[0-9\s\-\(\)]+"
+                           placeholder="+7 (999) 123-45-67">
+                    <div class="error-message">Пожалуйста, введите корректный номер телефона</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" 
+                           class="form-control" 
+                           id="email" 
+                           name="email"
+                           inputmode="email"
+                           autocapitalize="none"
+                           autocomplete="email"
+                           placeholder="your@email.com">
+                    <div class="error-message">Пожалуйста, введите корректный email</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="message">Сообщение</label>
+                    <textarea class="form-control" 
+                              id="message" 
+                              name="message"
+                              rows="4"
+                              placeholder="Опишите вашу задачу..."></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <span>📨</span>
+                    Отправить заявку
+                </button>
+                
+                <div class="success-message" id="successMessage">
+                    ✅ Спасибо! Ваша заявка отправлена. Мы свяжемся с вами в ближайшее время.
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Демонстрационный контент -->
+    <section class="content-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h2>Остальной контент сайта</h2>
+                    <p>Прокрутите страницу, чтобы увидеть адаптивность</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Оптимизация для мобильных устройств
+        document.addEventListener('DOMContentLoaded', function() {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                // Дополнительные оптимизации для мобильных
+                console.log('Mobile optimization active');
+                
+                // Упрощаем анимации для лучшей производительности
+                const style = document.createElement('style');
+                style.textContent = `
+                    .hero-content > * {
+                        animation-duration: 0.6s;
+                    }
+                    .benefit-card {
+                        animation-duration: 0.6s;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Добавляем анимации для карточек преимуществ при скролле
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'fadeInUp 0.8s ease-out forwards';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // Наблюдаем за карточками преимуществ
+            document.querySelectorAll('.benefit-card').forEach(card => {
+                observer.observe(card);
+            });
+
+            // Валидация формы в реальном времени
+            const contactForm = document.getElementById('contactForm');
+            const inputs = contactForm.querySelectorAll('.form-control');
+            const successMessage = document.getElementById('successMessage');
+
+            // Функции валидации
+            const validators = {
+                name: (value) => value.length >= 2,
+                phone: (value) => /^[\+]?[0-9\s\-\(\)]{10,}$/.test(value.replace(/\s/g, '')),
+                email: (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+            };
+
+            // Валидация при вводе
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    validateField(this);
+                });
+
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+            });
+
+            function validateField(field) {
+                const value = field.value.trim();
+                const fieldName = field.name;
+                const isValid = validators[fieldName] ? validators[fieldName](value) : true;
+
+                field.classList.remove('valid', 'invalid');
+                
+                if (value === '') {
+                    if (field.required) {
+                        field.classList.add('invalid');
+                    }
+                    return;
+                }
+
+                if (isValid) {
+                    field.classList.add('valid');
+                } else {
+                    field.classList.add('invalid');
+                }
+            }
+
+            // Обработка отправки формы
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                let isValid = true;
+                inputs.forEach(input => {
+                    if (input.required) {
+                        validateField(input);
+                        if (input.classList.contains('invalid')) {
+                            isValid = false;
+                        }
+                    }
+                });
+
+                if (isValid) {
+                    // Имитация отправки формы
+                    const submitBtn = contactForm.querySelector('.submit-btn');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span>⏳</span> Отправка...';
+
+                    setTimeout(() => {
+                        successMessage.style.display = 'block';
+                        contactForm.reset();
+                        inputs.forEach(input => input.classList.remove('valid', 'invalid'));
+                        
+                        setTimeout(() => {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = '<span>📨</span> Отправить заявку';
+                        }, 2000);
+                    }, 1500);
+                } else {
+                    // Прокрутка к первой ошибке
+                    const firstError = contactForm.querySelector('.invalid');
+                    if (firstError) {
+                        firstError.scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'center' 
+                        });
+                    }
+                }
+            });
+
+            // Автоформат телефона
+            const phoneInput = document.getElementById('phone');
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                if (value.startsWith('7') || value.startsWith('8')) {
+                    value = value.substring(1);
+                }
+                
+                if (value.length > 0) {
+                    value = '+7 ' + value;
+                }
+                
+                if (value.length > 4) {
+                    value = value.substring(0, 4) + ' (' + value.substring(4);
+                }
+                if (value.length > 8) {
+                    value = value.substring(0, 8) + ') ' + value.substring(8);
+                }
+                if (value.length > 13) {
+                    value = value.substring(0, 13) + '-' + value.substring(13);
+                }
+                if (value.length > 16) {
+                    value = value.substring(0, 16) + '-' + value.substring(16);
+                }
+                
+                e.target.value = value;
+            });
+        });
+
+        // Предотвращение масштабирования при фокусе на iOS
+        document.addEventListener('touchstart', function() {}, {passive: true});
+    </script>
+</body>
+</html>
